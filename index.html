@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderlust Chronicles - Jurnal Perjalanan</title>
+    <style>
+        :root {
+            --primary: #2D3142;
+            --accent: #EF8354;
+            --secondary: #4F5D75;
+            --cream: #F5F3ED;
+            --sand: #E8DCC7;
+            --sage: #A8BCAA;
+            --terracotta: #C85F40;
+            --navy: #1A1D2E;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(180deg, var(--cream) 0%, var(--sand) 100%);
+            min-height: 100vh;
+            color: var(--primary);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(168, 188, 170, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(239, 131, 84, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--cream);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            padding: 12px 20px 20px;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+            border-radius: 30px 30px 0 0;
+            z-index: 100;
+        }
+
+        .nav-items {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(239, 131, 84, 0.1), rgba(168, 188, 170, 0.1));
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+        }
+
+        .nav-icon path {
+            fill: var(--secondary);
+            transition: fill 0.3s ease;
+        }
+
+        .nav-item.active .nav-icon path {
+            fill: var(--accent);
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--secondary);
+            transition: color 0.3s ease;
+        }
+
+        .nav-item.active .nav-label {
+            color: var(--accent);
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: 4px;
+            right: 10px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Page Container */
+        .page {
+            display: none;
+            padding-bottom: 100px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Profile Page */
+        .profile-page {
+            background: linear-gradient(180deg, var(--sage) 0%, var(--cream) 40%);
+            min-height: 100vh;
+        }
+
+        .profile-header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            position: relative;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--navy);
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .profile-photo-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .profile-photo {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 5px solid white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-photo:hover {
+            transform: scale(1.05);
+        }
+
+        .photo-edit-btn {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: var(--accent);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 3px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(239, 131, 84, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .photo-edit-btn:hover {
+            transform: scale(1.1);
+            background: var(--terracotta);
+        }
+
+        .photo-edit-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            color: var(--navy);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .edit-profile-btn {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--sand);
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-profile-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .edit-profile-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Stats Section */
+        .stats-container {
+            background: white;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--cream), var(--sand));
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 32px;
+            height: 32px;
+            margin: 0 auto 8px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* Travels Section */
+        .travels-section {
+            padding: 0 20px 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid var(--sand);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .filter-tab.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Travel Cards */
+        .travels-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .travel-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .travel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .travel-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .travel-content {
+            padding: 15px;
+        }
+
+        .travel-location {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .travel-location svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .travel-caption {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .travel-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--sand);
+        }
+
+        .travel-date {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .travel-date svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Home Page */
+        .home-header {
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--sage), var(--accent));
+            color: white;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+        }
+
+        .home-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .home-subtitle {
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+
+        .gallery-container {
+            padding: 20px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .gallery-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .gallery-content {
+            padding: 20px;
+        }
+
+        .gallery-location {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gallery-location svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .gallery-caption {
+            font-size: 0.95rem;
+            color: var(--secondary);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .gallery-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid var(--sand);
+        }
+
+        .gallery-date {
+            font-size: 0.85rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gallery-date svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Add Page */
+        .add-page {
+            padding: 30px 20px 100px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--sand);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--cream);
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--sand);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--cream);
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: white;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 15px;
+        }
+
+        .upload-text {
+            font-size: 0.95rem;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            opacity: 0.7;
+        }
+
+        .preview-container {
+            display: none;
+            margin-top: 20px;
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            max-height: 400px;
+        }
+
+        .preview-image {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: contain;
+            display: block;
+            background: var(--navy);
+        }
+
+        .remove-preview {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--accent);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .remove-preview:hover {
+            transform: scale(1.1);
+            background: white;
+        }
+
+        .remove-preview svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* PERBAIKAN: Container untuk tombol dengan z-index tinggi dan padding bawah */
+        .form-actions {
+            margin-top: 25px;
+            position: relative;
+            z-index: 10;
+            padding-bottom: 20px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--accent), var(--terracotta));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(239, 131, 84, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 131, 84, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .btn-delete {
+            background: rgba(239, 131, 84, 0.1);
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-delete:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-delete svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 25px;
+            padding: 30px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--sand);
+        }
+
+        .modal-close svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Loading & Empty States */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--secondary);
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 15px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 1.1rem;
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-hint {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            opacity: 0.7;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            font-weight: 600;
+            animation: slideInRight 0.3s ease-out;
+            z-index: 2000;
+            max-width: 300px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Image Viewer Modal */
+        .image-viewer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+            cursor: zoom-out;
+        }
+
+        .image-viewer.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .image-viewer-content {
+            max-width: 95%;
+            max-height: 95%;
+            position: relative;
+            cursor: default;
+        }
+
+        .image-viewer-img {
+            width: 100%;
+            height: 100%;
+            max-width: 100vw;
+            max-height: 100vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .image-viewer-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--navy);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            z-index: 2001;
+        }
+
+        .image-viewer-close:hover {
+            transform: scale(1.1) rotate(90deg);
+            background: white;
+        }
+
+        .image-viewer-close svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .image-viewer-info {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 24px;
+            border-radius: 25px;
+            color: var(--navy);
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            white-space: nowrap;
+            max-width: 90%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Clickable Image Cursor */
+        .gallery-image,
+        .travel-image,
+        .preview-image {
+            cursor: zoom-in;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-image:hover,
+        .travel-image:hover,
+        .preview-image:hover {
+            transform: scale(1.02);
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .home-title {
+                font-size: 1.6rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .image-viewer-close {
+                top: 10px;
+                right: 10px;
+                width: 44px;
+                height: 44px;
+            }
+
+            .image-viewer-info {
+                font-size: 0.8rem;
+                padding: 10px 20px;
+            }
+        }
+
+        /* PERBAIKAN TAMBAHAN: Pastikan form tidak overlap dengan preview */
+        .add-page .form-container {
+            margin-bottom: 30px;
+        }
+        
+        /* Pastikan preview container tidak overlap tombol */
+        .preview-container {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Home Page -->
+        <div id="homePage" class="page active">
+            <div class="home-header">
+                <h1 class="home-title">Travel Jurnal</h1>
+                <p class="home-subtitle">Koleksi Petualangan & perjalanan Indah</p>
+            </div>
+
+            <div class="gallery-container">
+                <div id="homeLoading" class="loading">
+                    <svg class="loading-spinner" viewBox="0 0 50 50">
+                        <circle cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="31.4 31.4" />
+                    </svg>
+                    <div>Memuat galeri...</div>
+                </div>
+
+                <div id="homeEmpty" class="empty-state hidden">
+                    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <div class="empty-text">Belum ada perjalanan</div>
+                    <div class="empty-hint">uji coba pestava project</div>
+                </div>
+
+                <div id="homeGallery" class="gallery-grid"></div>
+            </div>
+        </div>
+
+        <!-- Add Page -->
+        <div id="addPage" class="page">
+            <div class="add-page">
+                <div class="form-container">
+                    <h2 class="form-title">Tambah Kenangan Baru</h2>
+                    
+                    <form id="travelForm">
+                        <div class="form-group">
+                            <label class="form-label">Lokasi</label>
+                            <input type="text" id="location" class="form-input" placeholder="Contoh: Bali, Indonesia" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Cerita Perjalanan</label>
+                            <textarea id="caption" class="form-textarea" placeholder="Ceritakan pengalaman menarikmu di sini..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Foto Perjalanan</label>
+                            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                            <div class="upload-area" onclick="document.getElementById('imageInput').click()">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                                <div class="upload-text">Klik untuk upload foto</div>
+                                <div class="upload-hint">Maksimal 4MB (JPG, PNG)</div>
+                            </div>
+
+                            <div id="previewContainer" class="preview-container">
+                                <img id="previewImage" class="preview-image" alt="Preview">
+                                <button type="button" class="remove-preview" onclick="removePreview()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="18" y1="6" x2="6" y2="18"/>
+                                        <line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                    <polyline points="17 21 17 13 7 13 7 21"/>
+                                    <polyline points="7 3 7 8 15 8"/>
+                                </svg>
+                                Simpan Kenangan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profilePage" class="page">
+            <div class="profile-page">
+                <div class="profile-header">
+                    <h2 class="page-title">Profil Saya</h2>
+                    
+                    <div class="profile-photo-wrapper">
+                        <img id="profilePhoto" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='100' fill='%23A8BCAA'/%3E%3Ccircle cx='100' cy='80' r='35' fill='white'/%3E%3Ccircle cx='100' cy='160' r='50' fill='white'/%3E%3C/svg%3E" class="profile-photo" alt="Profile">
+                        <div class="photo-edit-btn" onclick="document.getElementById('profilePhotoInput').click()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="4"/>
+                            </svg>
+                        </div>
+                        <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;">
+                    </div>
+
+                    <h3 id="profileName" class="profile-name">Traveler</h3>
+                    
+                    <button class="edit-profile-btn" onclick="openEditProfile()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        Edit Profil
+                    </button>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            <div id="statDestinations" class="stat-number">0</div>
+                            <div class="stat-label">Destinasi</div>
+                        </div>
+                        <div class="stat-card">
+                            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                                <polyline points="21 15 16 10 5 21"/>
+                            </svg>
+                            <div id="statPhotos" class="stat-number">0</div>
+                            <div class="stat-label">Foto</div>
+                        </div>
+                        <div class="stat-card">
+                            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                            <div id="statMemories" class="stat-number">0</div>
+                            <div class="stat-label">Kenangan</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="travels-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Perjalananku</h3>
+                    </div>
+
+                    <div class="filter-tabs">
+                        <div class="filter-tab active" onclick="filterTravels('all')">Semua</div>
+                        <div class="filter-tab" onclick="filterTravels('recent')">Terbaru</div>
+                        <div class="filter-tab" onclick="filterTravels('oldest')">Terlama</div>
+                    </div>
+
+                    <div id="profileLoading" class="loading">
+                        <svg class="loading-spinner" viewBox="0 0 50 50">
+                            <circle cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="31.4 31.4" />
+                        </svg>
+                        <div>Memuat perjalanan...</div>
+                    </div>
+
+                    <div id="profileEmpty" class="empty-state hidden">
+                        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        <div class="empty-text">Belum ada perjalanan</div>
+                        <div class="empty-hint">Tambahkan destinasi pertamamu!</div>
+                    </div>
+
+                    <div id="profileTravels" class="travels-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-items">
+                <div class="nav-item active" onclick="switchPage('home')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span class="nav-label">Beranda</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('add')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="16"/>
+                        <line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    <span class="nav-label">Tambah</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('profile')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span class="nav-label">Profil</span>
+                    <span id="profileBadge" class="nav-badge hidden">0</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Edit Profile Modal -->
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Edit Profil</h3>
+                    <button class="modal-close" onclick="closeEditProfile()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="editProfileForm">
+                    <div class="form-group">
+                        <label class="form-label">Nama</label>
+                        <input type="text" id="editName" class="form-input" placeholder="Nama kamu" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Foto Profil</label>
+                        <div class="upload-area" onclick="document.getElementById('profilePhotoInput').click()">
+                            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="4"/>
+                            </svg>
+                            <div class="upload-text">Klik untuk upload foto</div>
+                            <div class="upload-hint">Maksimal 2MB</div>
+                        </div>
+
+                        <div id="profilePreviewContainer" class="preview-container">
+                            <img id="profilePreviewImage" class="preview-image" alt="Preview">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Simpan Perubahan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Image Viewer Modal -->
+        <div id="imageViewer" class="image-viewer" onclick="closeImageViewer(event)">
+            <button class="image-viewer-close" onclick="closeImageViewer(event)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+            <div class="image-viewer-content" onclick="event.stopPropagation()">
+                <img id="viewerImage" class="image-viewer-img" alt="Full view">
+            </div>
+            <div id="viewerInfo" class="image-viewer-info"></div>
+        </div>
+    </div>
+
+    <script>
+        // Storage API
+        const storage = window.storage || {
+            async get(key) {
+                const value = localStorage.getItem(key);
+                return value ? { key, value } : null;
+            },
+            async set(key, value) {
+                localStorage.setItem(key, value);
+                return { key, value };
+            },
+            async delete(key) {
+                localStorage.removeItem(key);
+                return { key, deleted: true };
+            },
+            async list(prefix) {
+                const keys = Object.keys(localStorage).filter(k => k.startsWith(prefix));
+                return { keys };
+            }
+        };
+
+        // Global Variables
+        let currentImageData = null;
+        let currentProfilePhotoData = null;
+        let currentFilter = 'all';
+
+        // Page Navigation
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            document.getElementById(`${page}Page`).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if (page === 'home') loadHomeGallery();
+            if (page === 'profile') {
+                loadProfile();
+                loadProfileTravels();
+                updateStats();
+            }
+        }
+
+        // Load Profile
+        async function loadProfile() {
+            const result = await storage.get('user:profile');
+            if (result && result.value) {
+                const profile = JSON.parse(result.value);
+                document.getElementById('profileName').textContent = profile.name || 'Traveler';
+                if (profile.photo) {
+                    document.getElementById('profilePhoto').src = profile.photo;
+                }
+            }
+        }
+
+        // Update Stats
+        async function updateStats() {
+            const keys = await storage.list('travel:');
+            const count = keys.keys ? keys.keys.length : 0;
+            
+            document.getElementById('statDestinations').textContent = count;
+            document.getElementById('statPhotos').textContent = count;
+            document.getElementById('statMemories').textContent = count;
+            
+            const badge = document.getElementById('profileBadge');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // Load Profile Travels
+        async function loadProfileTravels() {
+            const grid = document.getElementById('profileTravels');
+            const loading = document.getElementById('profileLoading');
+            const empty = document.getElementById('profileEmpty');
+
+            loading.classList.remove('hidden');
+            grid.innerHTML = '';
+            empty.classList.add('hidden');
+
+            const keys = await storage.list('travel:');
+            
+            if (!keys.keys || keys.keys.length === 0) {
+                loading.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            const travels = [];
+            for (const key of keys.keys) {
+                const result = await storage.get(key);
+                if (result && result.value) {
+                    travels.push(JSON.parse(result.value));
+                }
+            }
+
+            // Filter
+            if (currentFilter === 'recent') {
+                travels.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            } else if (currentFilter === 'oldest') {
+                travels.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+            } else {
+                travels.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            }
+
+            travels.forEach((travel, index) => {
+                const card = document.createElement('div');
+                card.className = 'travel-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.innerHTML = `
+                    <img src="${travel.image}" class="travel-image" alt="${escapeHtml(travel.location)}" onclick="openImageViewer('${travel.image}', '${escapeHtml(travel.location)} - ${escapeHtml(travel.date)}')">
+                    <div class="travel-content">
+                        <div class="travel-location">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            ${escapeHtml(travel.location)}
+                        </div>
+                        <div class="travel-caption">${escapeHtml(travel.caption)}</div>
+                        <div class="travel-footer">
+                            <div class="travel-date">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                                ${escapeHtml(travel.date)}
+                            </div>
+                            <button class="btn-delete" onclick="deleteTravel('${travel.id}')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            loading.classList.add('hidden');
+        }
+
+        // Filter Travels
+        function filterTravels(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            loadProfileTravels();
+        }
+
+        // Load Home Gallery
+        async function loadHomeGallery() {
+            const gallery = document.getElementById('homeGallery');
+            const loading = document.getElementById('homeLoading');
+            const empty = document.getElementById('homeEmpty');
+
+            loading.classList.remove('hidden');
+            gallery.innerHTML = '';
+            empty.classList.add('hidden');
+
+            const keys = await storage.list('travel:');
+            
+            if (!keys.keys || keys.keys.length === 0) {
+                loading.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            const travels = [];
+            for (const key of keys.keys) {
+                const result = await storage.get(key);
+                if (result && result.value) {
+                    travels.push(JSON.parse(result.value));
+                }
+            }
+
+            travels.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            travels.forEach((travel, index) => {
+                const card = document.createElement('div');
+                card.className = 'gallery-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.innerHTML = `
+                    <img src="${travel.image}" class="gallery-image" alt="${escapeHtml(travel.location)}" onclick="openImageViewer('${travel.image}', '${escapeHtml(travel.location)} - ${escapeHtml(travel.date)}')">
+                    <div class="gallery-content">
+                        <div class="gallery-location">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            ${escapeHtml(travel.location)}
+                        </div>
+                        <div class="gallery-caption">${escapeHtml(travel.caption)}</div>
+                        <div class="gallery-footer">
+                            <div class="gallery-date">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                                ${escapeHtml(travel.date)}
+                            </div>
+                            <button class="btn-delete" onclick="deleteTravel('${travel.id}')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
+
+            loading.classList.add('hidden');
+        }
+
+        // Image Upload Handler
+        document.getElementById('imageInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 4 * 1024 * 1024) {
+                    showToast('Ukuran foto terlalu besar! Max 4MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = function() {
+                        const ratio = this.width / this.height;
+                        currentImageData = {
+                            data: event.target.result,
+                            orientation: ratio > 1.2 ? 'landscape' : ratio < 0.8 ? 'portrait' : 'square'
+                        };
+                        
+                        document.getElementById('previewImage').src = event.target.result;
+                        const previewContainer = document.getElementById('previewContainer');
+                        previewContainer.style.display = 'block';
+                        
+                        // Add click event to preview image
+                        document.getElementById('previewImage').onclick = function() {
+                            openImageViewer(this.src, 'Preview Foto');
+                        };
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Remove Preview
+        function removePreview() {
+            document.getElementById('previewContainer').style.display = 'none';
+            document.getElementById('imageInput').value = '';
+            currentImageData = null;
+        }
+
+        // Profile Photo Upload
+        document.getElementById('profilePhotoInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    currentProfilePhotoData = event.target.result;
+                    document.getElementById('profilePreviewImage').src = event.target.result;
+                    document.getElementById('profilePreviewContainer').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Form Submission
+        document.getElementById('travelForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = e.target.querySelector('.btn-primary');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                </svg>
+                Menyimpan...
+            `;
+
+            const location = document.getElementById('location').value.trim();
+            const caption = document.getElementById('caption').value.trim();
+
+            if (!currentImageData) {
+                showToast('Silakan upload foto terlebih dahulu!', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    Simpan Kenangan
+                `;
+                return;
+            }
+
+            const travelPost = {
+                id: Date.now().toString(),
+                location,
+                caption,
+                image: currentImageData.data,
+                imageOrientation: currentImageData.orientation,
+                date: new Date().toLocaleDateString('id-ID', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }),
+                timestamp: Date.now()
+            };
+
+            try {
+                await storage.set(`travel:${travelPost.id}`, JSON.stringify(travelPost));
+                
+                document.getElementById('travelForm').reset();
+                document.getElementById('previewContainer').style.display = 'none';
+                currentImageData = null;
+
+                showToast('Kenangan berhasil disimpan!', 'success');
+                
+                setTimeout(() => switchPage('home'), 1000);
+            } catch (error) {
+                showToast('Gagal menyimpan kenangan', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    Simpan Kenangan
+                `;
+            }
+        });
+
+        // Edit Profile Form
+        document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('editName').value.trim();
+            
+            const profile = {
+                name,
+                photo: currentProfilePhotoData || null
+            };
+
+            await storage.set('user:profile', JSON.stringify(profile));
+            
+            document.getElementById('profileName').textContent = name;
+            if (currentProfilePhotoData) {
+                document.getElementById('profilePhoto').src = currentProfilePhotoData;
+            }
+
+            closeEditProfile();
+            showToast('Profil berhasil diperbarui!', 'success');
+        });
+
+        // Modal Functions
+        function openEditProfile() {
+            document.getElementById('editModal').classList.add('active');
+            
+            storage.get('user:profile').then(result => {
+                if (result && result.value) {
+                    const profile = JSON.parse(result.value);
+                    document.getElementById('editName').value = profile.name || '';
+                    if (profile.photo) {
+                        document.getElementById('profilePreviewImage').src = profile.photo;
+                        document.getElementById('profilePreviewContainer').style.display = 'block';
+                        currentProfilePhotoData = profile.photo;
+                    }
+                }
+            });
+        }
+
+        function closeEditProfile() {
+            document.getElementById('editModal').classList.remove('active');
+            document.getElementById('profilePreviewContainer').style.display = 'none';
+            currentProfilePhotoData = null;
+        }
+
+        // Delete Travel
+        async function deleteTravel(id) {
+            if (!confirm('Apakah kamu yakin ingin menghapus kenangan ini?')) return;
+
+            try {
+                await storage.delete(`travel:${id}`);
+                showToast('Kenangan berhasil dihapus', 'success');
+                loadHomeGallery();
+                updateStats();
+            } catch (error) {
+                showToast('Gagal menghapus kenangan', 'error');
+            }
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Image Viewer Functions
+        function openImageViewer(imageSrc, info = '') {
+            const viewer = document.getElementById('imageViewer');
+            const viewerImage = document.getElementById('viewerImage');
+            const viewerInfo = document.getElementById('viewerInfo');
+            
+            viewerImage.src = imageSrc;
+            viewerInfo.textContent = info;
+            viewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageViewer(event) {
+            if (event) {
+                event.stopPropagation();
+            }
+            const viewer = document.getElementById('imageViewer');
+            viewer.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Close viewer with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeImageViewer();
+            }
+        });
+
+        // Initialize
+        window.addEventListener('load', () => {
+            loadHomeGallery();
+            updateStats();
+        });
+    </script>
+</body>
+</html>
